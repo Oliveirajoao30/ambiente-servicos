@@ -1,0 +1,63 @@
+# ==============================================
+# DOCKER COMPOSE - Atividade Acadêmica
+# Serviços: MongoDB + MySQL
+# Network personalizada + Volumes para persistência
+# ==============================================
+
+version: '3.8'
+
+# -----------------------------------------------
+# SERVICES: Define cada "sala" (container)
+# -----------------------------------------------
+services:
+
+  # ===== BANCO 1: MongoDB (NoSQL) =====
+  mongodb:
+    image: mongo:6.0                  # Imagem oficial do MongoDB versão 6
+    container_name: mongo_db          # Nome amigável do container
+    restart: always                   # Reinicia automaticamente se cair
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: admin       # Usuário administrador
+      MONGO_INITDB_ROOT_PASSWORD: senha123    # Senha (mude em produção!)
+      MONGO_INITDB_DATABASE: meu_banco_mongo  # Banco criado na inicialização
+    ports:
+      - "27017:27017"                 # Porta local:porta do container
+    volumes:
+      - mongo_data:/data/db           # Persistência: dados salvos no volume
+    networks:
+      - minha_rede                    # Conecta à nossa network personalizada
+
+  # ===== BANCO 2: MySQL (Relacional) =====
+  mysql:
+    image: mysql:8.0                  # Imagem oficial do MySQL versão 8
+    container_name: mysql_db          # Nome amigável do container
+    restart: always                   # Reinicia automaticamente se cair
+    environment:
+      MYSQL_ROOT_PASSWORD: senha123        # Senha do usuário root
+      MYSQL_DATABASE: meu_banco_mysql      # Banco criado na inicialização
+      MYSQL_USER: usuario                  # Usuário adicional
+      MYSQL_PASSWORD: senha456             # Senha do usuário adicional
+    ports:
+      - "3308:3306"                   # Porta padrão do MySQL
+    volumes:
+      - mysql_data:/var/lib/mysql     # Persistência: dados salvos no volume
+    networks:
+      - minha_rede                    # Mesma network do MongoDB
+
+# -----------------------------------------------
+# VOLUMES: "Cofres" para guardar os dados
+# (mesmo que o container seja removido, os dados ficam)
+# -----------------------------------------------
+volumes:
+  mongo_data:                         # Volume do MongoDB
+    driver: local
+  mysql_data:                         # Volume do MySQL
+    driver: local
+
+# -----------------------------------------------
+# NETWORKS: A "rede interna" entre os containers
+# (eles se enxergam pelo nome, ex: "mongodb", "mysql")
+# -----------------------------------------------
+networks:
+  minha_rede:
+    driver: bridge                    # Tipo padrão de rede no Docker
